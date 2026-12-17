@@ -336,7 +336,37 @@ class MainActivity : FragmentActivity() {
             // Manifest-written runtime_id wins when present; fall back to
             // the user's UI selection for GGUF models that skip the manifest.
             val pluginId = paths.runtime_id.ifEmpty { modelDataPluginId }
-            val resolvedDeviceId = deviceId
+val resolvedDeviceId = deviceId
+
+val computeUnit = when (selectModelData.type) {
+    "chat", "llm" -> resolvedDeviceId ?: ComputeUnitValue.NPU.value
+    "multimodal", "vlm" -> resolvedDeviceId ?: "HTP0"
+    else -> "unknown"
+}
+
+val diagnosticText = """
+    Model: ${selectModelData.displayName}
+
+    Model path: ${paths.model_path}
+
+    Runtime ID: $pluginId
+
+    Compute unit: $computeUnit
+
+    Manifest runtime: ${paths.runtime_id}
+
+    Requested device: ${deviceId ?: "default"}
+""".trimIndent()
+
+Log.d(TAG, "MODEL_DIAG $diagnosticText")
+
+runOnUiThread {
+    AlertDialog.Builder(this@MainActivity)
+        .setTitle("MODEL DIAGNOSTICS")
+        .setMessage(diagnosticText)
+        .setPositiveButton("OK", null)
+        .show()
+}
             when (selectModelData.type) {
                 "chat", "llm" -> {
                     // QAIRT rejects non-zero n_ctx / n_gpu_layers (both fixed at compile
