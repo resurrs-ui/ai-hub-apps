@@ -333,6 +333,7 @@ class MainActivity : FragmentActivity() {
                 onLoadModelFailed("model paths unavailable — pull it first")
                 return@launch
             }
+            Log.d(TAG, "MODEL_DIAG path=${paths.model_path}, runtime=${paths.runtime_id}, compute=${paths.compute_unit}")
             // Manifest-written runtime_id wins when present; fall back to
             // the user's UI selection for GGUF models that skip the manifest.
             val pluginId = paths.runtime_id.ifEmpty { modelDataPluginId }
